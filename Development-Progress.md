@@ -21,7 +21,7 @@ Demo Creator, Gradio **(Vijay/Chenyang)**
 
 1. **Assume everything is text-to-text generation.**
 2. Have the user explicitly specify what to output
-    1. Sequence of text
-    2. Span prediction
-    3. Classification
+    - Sequence of text
+    - Span prediction
+    - Classification
 3. Use GPT-3 to parse the prompt automatically.
