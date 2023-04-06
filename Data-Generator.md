@@ -73,16 +73,20 @@ Sure, here's an example comment without the label:
 Some updates and TODOs:
 
 - `model_config`
-    
-    This is something the user can configure! PaLM-E is out of the question, but we could use GPT-3, GPT-4, or PaLM through paid APIs. We also have an internal API in the LTI for Bloom-175, which we could use for comparison. I think we can just choose one API (e.g., `GPT-3.5-Turbo`) for our initial open-source release and then experiment with more LLMs in our paper.
-    
+
+This is something the user can configure! PaLM-E is out of the question, but we could use GPT-3, GPT-4, or PaLM through paid APIs. We also have an internal API in the LTI for Bloom-175, which we could use for comparison. I think we can just choose one API (e.g., `GPT-3.5-Turbo`) for our initial open-source release and then experiment with more LLMs in our paper.
+
 - `num_examples,  random_seed`
-The parameters `num_examples` and `random_seed` are optional. Although we need to provide them to the generator, we may consider hard-coding them instead of requiring the user to input them.
+    
+    The parameters `num_examples` and `random_seed` are optional. Although we need to provide them to the generator, we may consider hard-coding them instead of requiring the user to input them.
+    
 - `store_path`
+    
     
     This parameter is optional. By default, we return a `datasets.DatasetDict`object to the user. However, if the user provides a valid `store_path`parameter of type `str`, we will store the resulting `DatasetDict`object at the specified path.
     
 - diverse/distinct data points
+    
     
     How can we generate diverse data points? One possible method is to decrease the output temperature and generate multiple examples. Another option is to "condition" each batch of generated examples on specific parameters.
     
@@ -90,10 +94,46 @@ The parameters `num_examples` and `random_seed` are optional. Although we need t
     
     The conditional generation has the potential to produce more detrimental outcomes; thus, it necessitates the use of a re-labeler LLM to ensure precision. At the moment, utilizing a low temperature may be the preferred alternative. However, I believe that a more effective solution may exist, and I intend to review the five shared papers to examine their codes and, hopefully, find a solution.
     
+- response parse
+
+ChatGPT-3.5 responded me with this:
+
+```python
+Sure, here's an example comment without the label:
+
+"The cinematography in this film is absolutely breathtaking. Each shot is like a work of art, and the way the camera captures the scenery is truly remarkable. The soundtrack is also amazing, perfectly complementing the visuals to create an immersive experience. However, the pacing of the film could have been better. Some scenes drag on for too long, and it feels like the story loses momentum at times."
+```
+
+We only require the example without the prefix (i.e., "Sure, here's an example comment without the label:"). Therefore, we may need to find a way to remove these prefixes or suffixes post-processing. However, this could be challenging since these prefixes and suffixes may change over time. One solution could be to include the prompt "Please provide your example without any prefix or suffix" in our input instructions. But it's possible that ChatGPT may not strictly follow this instruction and give unexpected responses.
+
+Thus our meta prompt should be like this:
+
+```python
+system_description = "I'd like to teach my children about movie sentiment classification. I plan to provide them with a set of comments and their associated sentiment, where 0 represents a negative sentiment and 1 represents a positive sentiment. By doing this, I hope to help my children develop their analytical and critical thinking skills while also introducing them to the fascinating world of natural language processing."
+
+#! This is the input of the user
+
+meta_prompt = "Please only provide your example without anything else."
+
+few_shot_prompt = "And here are some relevant examples:"
+```
+
+We continue use the same example as before, the result is not so ideal.
+
+```python
+Example: "The acting in this film is superb. The storyline is engaging and keeps you on the edge of your seat. I would highly recommend this movie to anyone looking for a thrilling experience." The sentiment result is 1.
+```
+
+The result from ChatGPT still gives us some prefixes and suffixes. But perhaps we can simply get the unconditional generated example with:
+
+```python
+response[response.find('"') + 1: response.find('"', response.find('"') + 1)]
+```
 
 TODOs:
 
 - [ ]  Refactor the existing codebase.
 - [ ]  Add clear and concise descriptions.
 - [ ]  Document any pending tasks in the description lines.
-- [ ]  Search for ways to generate diverse/distinct data points
+- [ ]  Search for ways to generate diverse / distinct data points
+- [ ]  Search for ways to parse the response from LLMs
