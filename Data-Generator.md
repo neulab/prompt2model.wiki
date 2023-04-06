@@ -68,9 +68,7 @@ Sure, here's an example comment without the label:
 "The cinematography in this film is absolutely breathtaking. Each shot is like a work of art, and the way the camera captures the scenery is truly remarkable. The soundtrack is also amazing, perfectly complementing the visuals to create an immersive experience. However, the pacing of the film could have been better. Some scenes drag on for too long, and it feels like the story loses momentum at times."
 ```
 
-# 4 / 6 / 23
-
-Some updates and TODOs:
+# Updates and TODOs
 
 - `model_config`
 
