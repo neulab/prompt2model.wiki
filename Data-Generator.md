@@ -70,11 +70,13 @@ Sure, here's an example comment without the label:
 
 # Updates and TODOs
 
+## Updates
+
 - `model_config`
 
 This is something the user can configure! PaLM-E is out of the question, but we could use GPT-3, GPT-4, or PaLM through paid APIs. We also have an internal API in the LTI for Bloom-175, which we could use for comparison. I think we can just choose one API (e.g., `GPT-3.5-Turbo`) for our initial open-source release and then experiment with more LLMs in our paper.
 
-- `num_examples,  random_seed`
+- `num_examples, random_seed`
     
     The parameters `num_examples` and `random_seed` are optional. Although we need to provide them to the generator, we may consider hard-coding them instead of requiring the user to input them.
     
@@ -112,8 +114,6 @@ system_description = "I'd like to teach my children about movie sentiment classi
 #! This is the input of the user
 
 meta_prompt = "Please only provide your example without anything else."
-
-few_shot_prompt = "And here are some relevant examples:"
 ```
 
 We continue use the same example as before, the result is not so ideal.
@@ -122,16 +122,74 @@ We continue use the same example as before, the result is not so ideal.
 Example: "The acting in this film is superb. The storyline is engaging and keeps you on the edge of your seat. I would highly recommend this movie to anyone looking for a thrilling experience." The sentiment result is 1.
 ```
 
-The result from ChatGPT still gives us some prefixes and suffixes. But perhaps we can simply get the unconditional generated example with:
+The result from ChatGPT still gives us some prefixes and suffixes. But perhaps we can simply get the unconditional generated example with the following:
 
 ```python
 response[response.find('"') + 1: response.find('"', response.find('"') + 1)]
 ```
 
-TODOs:
+## TODOs
 
-- [ ]  Refactor the existing codebase.
-- [ ]  Add clear and concise descriptions.
-- [ ]  Document any pending tasks in the description lines.
-- [ ]  Search for ways to generate diverse / distinct data points
+- [x]  Refactor the existing codebase.
+- [x]  Add clear and concise descriptions.
+- [x]  Document any pending tasks in the description lines.
+- [ ]  Search for ways to generate diverse / distinct data points.
 - [ ]  Search for ways to parse the response from LLMs
+
+## Reminder
+
+- PromptSpec
+    
+    
+    I am unfamiliar with using `PromptSpec`, which I believe is a parser designed to extract natural language instructions and few-shot examples from user input.
+    
+    To be more specific, `system_description` ****describes how the data should be used, while hard-coded `meta_prompt` specifies the format of the example, such as "Let’s think step by step" or "Please only provide your example without anything else."
+    
+    I'm still pondering how we can effectively reconstruct any form of data into a string with `few_shot_examples`, which is currently a list of strings. For now, I've omitted `PromptSpec` from our `DatasetGenerator` and I'm separately passing in the `system_description` and `few_shot_examples`.
+    
+
+- DatasetDict
+    
+    
+    I've made some changes to the output of our interface to make it more user-friendly. Instead of a tuple, the output is now a `DatasetDict`, which is a dictionary with the keys `train`**,** `validation`, and `test`.
+    
+
+Here is a simple usage:
+
+```python
+# Example usage
+
+# Define the system description
+system_description = "Generate examples of text summarization for news articles"
+
+# Define the model configuration
+model_config = {
+    "engine": "davinci",
+    "max_tokens": 256,
+    "n": 1,
+    "stop": "\n",
+}
+
+# Define the few-shot examples
+few_shot_examples = ["Example 1: Summarize the following news article...", "Example 2: Summarize the following news article..."]
+
+# Create an instance of the DatasetGenerator class
+dataset_generator = DatasetGenerator(
+    system_description=system_description,
+    model_config=model_config,
+    few_shot_examples=few_shot_examples,
+    output_dir="my_dataset",
+    num_train_examples=5000,
+    num_val_examples=1500,
+    num_test_examples=500,
+    random_seed=42,
+)
+
+# Generate the dataset
+dataset = dataset_generator.generate_datasets()
+
+# Access the generated dataset
+train_dataset = dataset["train"]
+val_dataset = dataset["validation"]
+test_dataset = dataset["test"]
+```
