@@ -1,6 +1,6 @@
 In addition to the user's system description, I believe that the data generator should receive more parameters.
 
-## Model_config
+# Model_config
 
 Which LLM is the user interested in selecting? At present, I am exclusively utilizing OpenAI's model, which is available via an API. I'm uncertain about how to access LLMs such as PaLM-E or BLOOM.
 
@@ -29,7 +29,7 @@ response = generate_text(prompt)
 print(response)
 ```
 
-## system_description and few_shot_examples
+# system_description and few_shot_examples
 
 I am unsure about the format of the **`system_description`**. From my understanding, after the **`Input Parser`** parses the user's prompt and a few examples, the **`Input Spec`** would pass the **`system_description`** and **`few_shot_examples`** to the **`Unlabeled Data Generator`**.
 
