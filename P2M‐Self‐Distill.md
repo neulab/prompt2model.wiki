@@ -30,7 +30,7 @@ Evaluate/Score/Rank the input-output pairs for each specific input.
 
 ### ModelExecutor
 
-An advanced version, incorporating Lora.
+An advanced version incorporating Quantize.
 
 ### ModelTrainer
 
